@@ -1,0 +1,6 @@
+{
+  "name": "Daily Health",
+  "description": "Multilingual daily workout split, vital targets, habit tracker, diet cost estimator, 7-day analytics, and voice-powered AI health assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

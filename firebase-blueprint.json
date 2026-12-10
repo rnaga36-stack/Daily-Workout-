@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal biometric profile, fitness activity level, diet preference, and localization settings for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown on dashboard and profile."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "User height in centimeters (80 to 260)."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "User weight in kilograms (25 to 300)."
+        },
+        "age": {
+          "type": "integer",
+          "description": "User age in years (10 to 120)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female"],
+          "description": "Biological sex used for Mifflin-St Jeor BMR calculation."
+        },
+        "activityLevel": {
+          "type": "string",
+          "enum": ["Sedentary", "Light", "Moderate", "Very Active"],
+          "description": "Daily activity level multiplier for calorie targets."
+        },
+        "preferredDiet": {
+          "type": "string",
+          "enum": ["vegetarian", "non_veg", "vegan"],
+          "description": "Preferred daily meal plan type for the diet cost estimator."
+        },
+        "preferredLocale": {
+          "type": "string",
+          "enum": ["ta", "en", "hi"],
+          "description": "Preferred app UI and TTS language code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "heightCm",
+        "weightKg",
+        "age",
+        "gender",
+        "activityLevel",
+        "preferredDiet",
+        "preferredLocale",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyHealthLog": {
+      "title": "DailyHealthLog",
+      "description": "Per-day vital target tracking (calories, water, steps, sleep) and 6 mandatory daily habits keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key YYYY-MM-DD matching the document ID."
+        },
+        "caloriesConsumed": {
+          "type": "integer",
+          "description": "Calories logged for the day (0 to 15000)."
+        },
+        "waterMl": {
+          "type": "integer",
+          "description": "Water intake in milliliters (0 to 20000)."
+        },
+        "stepsCount": {
+          "type": "integer",
+          "description": "Step count logged for the day (0 to 200000)."
+        },
+        "sleepHours": {
+          "type": "number",
+          "description": "Hours of sleep logged (0 to 24)."
+        },
+        "habitWater": {
+          "type": "boolean",
+          "description": "Mandatory habit: drink targeted water amount."
+        },
+        "habitWorkout": {
+          "type": "boolean",
+          "description": "Mandatory habit: completed target workout."
+        },
+        "habitGreens": {
+          "type": "boolean",
+          "description": "Mandatory habit: eat a serving of green vegetables."
+        },
+        "habitSunlight": {
+          "type": "boolean",
+          "description": "Mandatory habit: get 15 minutes morning sunlight."
+        },
+        "habitStretching": {
+          "type": "boolean",
+          "description": "Mandatory habit: 10 minutes mobility stretching."
+        },
+        "habitSleep": {
+          "type": "boolean",
+          "description": "Mandatory habit: target 7-8 hours quality sleep."
+        },
+        "workoutsCompleted": {
+          "type": "integer",
+          "description": "Count of workout routines completed on this day."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when daily log was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "dateKey",
+        "caloriesConsumed",
+        "waterMl",
+        "stepsCount",
+        "sleepHours",
+        "habitWater",
+        "habitWorkout",
+        "habitGreens",
+        "habitSunlight",
+        "habitStretching",
+        "habitSleep",
+        "workoutsCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutSessionRecord": {
+      "title": "WorkoutSessionRecord",
+      "description": "Completed workout routine history item from the 7-day targeted split.",
+      "type": "object",
+      "properties": {
+        "dayNumber": {
+          "type": "integer",
+          "description": "Split day number (1 Monday through 7 Sunday)."
+        },
+        "routineTitle": {
+          "type": "string",
+          "description": "Title of the completed daily routine."
+        },
+        "setsCompleted": {
+          "type": "integer",
+          "description": "Total sets completed during the routine."
+        },
+        "totalReps": {
+          "type": "integer",
+          "description": "Total repetitions completed during the routine."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Elapsed workout duration in seconds."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key YYYY-MM-DD when the routine finished."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session was recorded (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "dayNumber",
+        "routineTitle",
+        "setsCompleted",
+        "totalReps",
+        "durationSeconds",
+        "dateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User biometric profile and app preferences."
+    },
+    "/users/{userId}/daily_logs/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyHealthLog" },
+      "description": "Per-day vital metrics and mandatory habits for 7-day analytics."
+    },
+    "/users/{userId}/workout_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/WorkoutSessionRecord" },
+      "description": "Completed workout routine session records."
+    }
+  }
+}

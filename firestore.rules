@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.heightCm is number && data.heightCm >= 80 && data.heightCm <= 260 &&
+             data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 300 &&
+             data.age is int && data.age >= 10 && data.age <= 120 &&
+             data.gender is string && data.gender.size() <= 16 && data.gender in ['Male', 'Female'] &&
+             data.activityLevel is string && data.activityLevel.size() <= 24 && data.activityLevel in ['Sedentary', 'Light', 'Moderate', 'Very Active'] &&
+             data.preferredDiet is string && data.preferredDiet.size() <= 24 && data.preferredDiet in ['vegetarian', 'non_veg', 'vegan'] &&
+             data.preferredLocale is string && data.preferredLocale.size() <= 8 && data.preferredLocale in ['ta', 'en', 'hi'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyHealthLog(data, dateId) {
+      return data.dateKey is string && data.dateKey.size() == 10 && data.dateKey == dateId &&
+             data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.caloriesConsumed is int && data.caloriesConsumed >= 0 && data.caloriesConsumed <= 15000 &&
+             data.waterMl is int && data.waterMl >= 0 && data.waterMl <= 20000 &&
+             data.stepsCount is int && data.stepsCount >= 0 && data.stepsCount <= 200000 &&
+             data.sleepHours is number && data.sleepHours >= 0 && data.sleepHours <= 24 &&
+             data.habitWater is bool &&
+             data.habitWorkout is bool &&
+             data.habitGreens is bool &&
+             data.habitSunlight is bool &&
+             data.habitStretching is bool &&
+             data.habitSleep is bool &&
+             data.workoutsCompleted is int && data.workoutsCompleted >= 0 && data.workoutsCompleted <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkoutSession(data) {
+      return data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 7 &&
+             data.routineTitle is string && data.routineTitle.size() >= 1 && data.routineTitle.size() <= 120 &&
+             data.setsCompleted is int && data.setsCompleted >= 0 && data.setsCompleted <= 50 &&
+             data.totalReps is int && data.totalReps >= 0 && data.totalReps <= 2000 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'heightCm', 'weightKg', 'age',
+                         'gender', 'activityLevel', 'preferredDiet', 'preferredLocale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'heightCm', 'weightKg', 'age',
+                         'gender', 'activityLevel', 'preferredDiet', 'preferredLocale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Update biometric profile or preferences
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'heightCm', 'weightKg', 'age',
+                           'gender', 'activityLevel', 'preferredDiet', 'preferredLocale',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /daily_logs/{dateId} {
+        allow get: if isOwner(userId) && isValidId(dateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateId) &&
+                         incoming().keys().hasAll([
+                           'dateKey', 'caloriesConsumed', 'waterMl', 'stepsCount', 'sleepHours',
+                           'habitWater', 'habitWorkout', 'habitGreens', 'habitSunlight',
+                           'habitStretching', 'habitSleep', 'workoutsCompleted',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'dateKey', 'caloriesConsumed', 'waterMl', 'stepsCount', 'sleepHours',
+                           'habitWater', 'habitWorkout', 'habitGreens', 'habitSunlight',
+                           'habitStretching', 'habitSleep', 'workoutsCompleted',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyHealthLog(incoming(), dateId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateId) &&
+                         isValidDailyHealthLog(incoming(), dateId) &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Update vitals or habits or workout count
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'caloriesConsumed', 'waterMl', 'stepsCount', 'sleepHours',
+                             'habitWater', 'habitWorkout', 'habitGreens', 'habitSunlight',
+                             'habitStretching', 'habitSleep', 'workoutsCompleted',
+                             'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(dateId);
+      }
+
+      match /workout_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'dayNumber', 'routineTitle', 'setsCompleted', 'totalReps',
+                           'durationSeconds', 'dateKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'dayNumber', 'routineTitle', 'setsCompleted', 'totalReps',
+                           'durationSeconds', 'dateKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWorkoutSession(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}
